@@ -166,3 +166,34 @@ class CheckerTests(unittest.TestCase):
     def test_compatible_deadlines(self):
         result, = check("We reply within 48 hours.", "We reply within 24 hours.")
         self.assertEqual(result.verdict, "unsupported")
+
+    def test_leading_condition_applies_to_both_benefits(self):
+        for prefix in ["Until June 30", "With a receipt", "During sales",
+                       "After registration", "Before noon"]:
+            with self.subTest(prefix=prefix):
+                policy = prefix + ", returns are free and refunds are instant."
+                self.assertEqual(check(policy, "Refunds are instant.")[0].verdict, "unsupported")
+                self.assertEqual(check(policy, policy)[0].verdict, "supported")
+
+    def test_next_sentence_restricts_offer(self):
+        policy = "Returns are free. This applies only to members."
+        self.assertEqual(check(policy, "Returns are free.")[0].verdict, "unsupported")
+        self.assertEqual(check(policy, policy)[0].evidence, policy)
+
+    def test_money_formats(self):
+        for a, b in [("$5", "$5.00"), ("$1,000", "$1000"), ("$1,000.50", "$1000.5")]:
+            with self.subTest(amount=a):
+                result, = check(f"Fees are {a}.", f"Fees are {b}.")
+                self.assertEqual(result.verdict, "supported")
+                self.assertEqual(result.evidence, f"Fees are {a}.")
+        self.assertEqual(check("Fees are $1,000.", "Fees are $100.")[0].verdict, "contradicted")
+
+    def test_markdown(self):
+        policy = "1. Loans last **14 days**.\n2. Returns are free."
+        results = check(policy, "- Loans last 14 days.\n* Returns are **free**.")
+        self.assertEqual([r.verdict for r in results], ["supported", "supported"])
+        self.assertIn(results[0].evidence, policy)
+
+    def test_future_negation(self):
+        self.assertEqual(check("We will refund you.", "We won't refund you.")[0].verdict,
+                         "contradicted")

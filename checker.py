@@ -26,12 +26,16 @@ NUMBERS = {word: str(i) for i, word in enumerate(
 
 
 def clauses(text):
-    for sentence in re.split(r"(?<=[.!?])\s+|[;\n]+", text):
+    text = re.sub(r"^[ \t]*(?:[-*+\u2022]|\d+[.)])[ \t]+", "", text, flags=re.M)
+    # Keep explicit follow-up restrictions attached to their original offer.
+    boundary = r"(?<=[.!?])(?!\s+(?:this|that|it) applies only\b)\s+|[;\n]+"
+    for sentence in re.split(boundary, text, flags=re.I):
         sentence = sentence.strip()
         if not sentence or sentence.endswith("?"):
             continue
         # A condition could apply to both halves. Keep its scope intact.
-        if re.search(r"^for\b|\b(if|unless|when|provided|only)\b", sentence, re.I):
+        condition = r"^(for|until|with|during|after|before)\b|\b(if|unless|when|provided|only)\b"
+        if re.search(condition, sentence.replace("**", ""), re.I):
             yield sentence
             continue
         start = 0
@@ -46,7 +50,8 @@ def clauses(text):
 
 
 def normalize(text):
-    text = text.casefold().replace("\u2019", "'")
+    text = text.casefold().replace("\u2019", "'").replace("**", "")
+    text = re.sub(r"\bwon't\b", "will not", text)
     text = re.sub(r"\b(?:cannot|can't)\b", "can not", text)
     text = re.sub(r"\b(is|are|do)n't\b", r"\1 not", text)
     text = re.sub(r"\bdo not\b", "not", text)
@@ -56,6 +61,12 @@ def normalize(text):
     # Retain units, currency, signs and token order.
     words = re.findall(r"\d+(?:[.,]\d+)*|\w+|[^\s.,!?;:]", text)
     words = [NUMBERS.get(word, word) for word in words]
+    # Compare amounts as strings so decimal precision is never rounded.
+    for i, word in enumerate(words):
+        if i and words[i-1] in {"$", "\u00a3", "\u20ac", "\u20b9"}:
+            if re.fullmatch(r"(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?", word):
+                amount = word.replace(",", "")
+                words[i] = amount.rstrip("0").rstrip(".") if "." in amount else amount
     for i, unit in enumerate(words):
         if unit not in {"week", "weeks"} or not i or not re.fullmatch(r"\d{1,6}", words[i-1]):
             continue

@@ -2,7 +2,7 @@
 
 ## Why use rules?
 
-I wanted a reviewer to run one command offline and inspect the exact clause behind each verdict. A local language model would add a download and could handle more varied wording. I chose the standard library and made the missed paraphrases visible in the [evaluation](EVALUATION.md). The first playground ran Python through Pyodide. A reviewer could be waiting over a minute for the runtime, so I switched the demo to small local JavaScript rules. Maintaining two implementations risks drift. CI compares their outputs on 42 cases before publishing, though they may still differ on untested inputs.
+I wanted a reviewer to run one command offline and inspect the exact clause behind each verdict. A local language model would add a download and could handle more varied wording. I chose the standard library and made the missed paraphrases visible in the [evaluation](EVALUATION.md). The first playground ran Python through Pyodide. A reviewer could be waiting over a minute for the runtime, so I switched the demo to small local JavaScript rules. Maintaining two implementations risks drift. CI compares their outputs on 49 cases before publishing, though they may still differ on untested inputs.
 
 ## What counts as a mistake?
 

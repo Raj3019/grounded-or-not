@@ -1,4 +1,4 @@
-import {check, clauses} from "./rules.mjs"
+import {check, clauses} from "./rules.mjs?v=4"
 
 const el = id => document.getElementById(id)
 const policy = el("policy"), answer = el("answer"), run = el("run")
@@ -9,6 +9,13 @@ const examples = [
   ["", ""]
 ]
 let rows = []
+
+// Draw the two contour lines as a family of curves around the sun.
+for (let i = 0; i < 36; i++) {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+  path.setAttribute("d", `M0 ${185+i*3} C180 ${235-i*3} 250 ${40+i*6} 410 ${140+i*3} S670 ${245-i*6} 800 ${55+i*6}`)
+  el("hills").append(path)
+}
 
 function node(tag, text, style) {
   const item = document.createElement(tag)
@@ -34,6 +41,10 @@ function selected() {
 }
 
 function invalidate() {
+  for (const field of [policy, answer]) {
+    const n = field.value.match(/\S+/g)?.length || 0
+    el(field.id + "Words").textContent = n + (n === 1 ? " word" : " words")
+  }
   el("results").replaceChildren()
   el("count").textContent = selected().length || ""
 }
@@ -87,12 +98,18 @@ el("editor").onsubmit = e => { e.preventDefault(); submit() }
 
 function render(results) {
   const out = el("results")
-  out.replaceChildren(node("h2", "Claim review"))
+  const head = node("div", "", "reviewHead")
+  head.append(node("h2", "Claim review"))
+  for (const type of ["supported", "contradicted", "unsupported", "omitted"]) {
+    const total = results.filter(r => r.verdict === type).length
+    if (total) head.append(node("span", total + " " + type, type))
+  }
+  out.replaceChildren(head)
   if (!results.length) out.append(node("p", "No claims detected. Try a statement instead of a question."))
   for (const {claim, verdict, reason, evidence} of results) {
     const row = node("details", "", "result " + verdict)
     const line = node("summary", "")
-    line.append(node("span", verdict, "badge"), node("span", claim))
+    line.append(badge(verdict), node("span", claim))
     row.append(line, node("p", reason))
     if (evidence) {
       const quote = node("blockquote", "Policy · " + evidence)
@@ -110,18 +127,34 @@ function render(results) {
   }
 }
 
+function badge(verdict) {
+  const tag = node("span", verdict, "badge " + verdict)
+  const symbol = node("i", ({supported:"✓", contradicted:"×", unsupported:"?", omitted:"−"})[verdict])
+  symbol.setAttribute("aria-hidden", "true")
+  tag.prepend(symbol)
+  return tag
+}
+
 function challenges() {
   const hits = rows.filter(r => r.expected === r.actual).length
-  el("score").textContent = hits + " / " + rows.length + " match the expected verdict"
+  const chart = node("div", "", "chart")
+  chart.setAttribute("aria-hidden", "true")
+  for (const r of rows) chart.append(node("span", "", r.actual === r.expected ? "hit" : "miss"))
+  el("score").replaceChildren(node("strong", hits + " / " + rows.length),
+    node("span", "matching verdicts"), chart, node("span", (rows.length - hits) + " misses", "misses"))
   const list = el("cases")
   list.replaceChildren()
   for (const row of rows) {
     const correct = row.actual === row.expected
     if (correct && el("filter").selectedIndex) continue
     const button = node("button", "", "case")
-    button.append(node("small", row.topic), node("strong", row.claim),
-      node("span", "Expected " + row.expected), node("span", "Got " + row.actual, correct ? "hit" : "miss"),
-      node("span", "↗"))
+    const expected = node("span", row.expected, "expected")
+    expected.prepend(node("span", "Expected ", "sr"))
+    const actual = badge(row.actual)
+    actual.prepend(node("span", "Got ", "sr"))
+    button.append(node("small", row.topic), node("strong", row.claim), expected,
+      actual, node("span", "↗", "arrow"))
+    if (!correct) button.classList.add("wrong")
     button.onclick = () => load([row.reference, row.claim], 4)
     list.append(button)
   }

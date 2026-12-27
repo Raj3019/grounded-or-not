@@ -6,11 +6,14 @@ const units = new Set("% day days business hours hour weeks week months month ye
 
 export function clauses(text) {
   const parts = []
-  for (const raw of text.split(/(?<=[.!?])\s+|[;\n]+/)) {
+  text = text.replace(/^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+/gm, "")
+  const boundary = /(?<=[.!?])(?!\s+(?:this|that|it) applies only\b)\s+|[;\n]+/i
+  for (const raw of text.split(boundary)) {
     const sentence = raw.trim()
     if (!sentence || sentence.endsWith("?")) continue
     let start = 0
-    if (!/^for\b|\b(if|unless|when|provided|only)\b/i.test(sentence)) {
+    const condition = /^(for|until|with|during|after|before)\b|\b(if|unless|when|provided|only)\b/i
+    if (!condition.test(sentence.replaceAll("**", ""))) {
       for (const match of sentence.matchAll(join)) {
         const left = sentence.slice(start, match.index)
         const end = match.index + match[0].length
@@ -27,7 +30,8 @@ export function clauses(text) {
 }
 
 function normalize(text) {
-  const tokens = text.toLowerCase().replaceAll("’", "'")
+  const tokens = text.toLowerCase().replaceAll("’", "'").replaceAll("**", "")
+    .replace(/\bwon't\b/g, "will not")
     .replace(/\b(?:cannot|can't)\b/g, "can not")
     .replace(/\b(is|are|do)n't\b/g, "$1 not")
     .replace(/\bdo not\b/g, "not")
@@ -37,6 +41,11 @@ function normalize(text) {
     .match(/\d+(?:[.,]\d+)*|[\p{L}\p{N}_]+|[^\s.,!?;:]/gu) || []
   const words = tokens.map(t => numbers.includes(t) ? String(numbers.indexOf(t)) : t)
   words.forEach((word, i) => {
+    if (["$","£","€","₹"].includes(words[i-1]) &&
+        /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(word)) {
+      const amount = word.replaceAll(",", "")
+      words[i] = amount.includes(".") ? amount.replace(/0+$/, "").replace(/\.$/, "") : amount
+    }
     if (/^weeks?$/.test(word) && /^\d{1,6}$/.test(words[i-1]) &&
         !["to","and","or","between"].includes(words[i-2])) {
       words[i-1] = String(7 * Number(words[i-1]))
