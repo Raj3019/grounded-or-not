@@ -28,7 +28,7 @@ NUMBERS = {word: str(i) for i, word in enumerate(
 def clauses(text):
     text = re.sub(r"^[ \t]*(?:[-*+\u2022]|\d+[.)])[ \t]+", "", text, flags=re.M)
     # Keep explicit follow-up restrictions attached to their original offer.
-    boundary = r"(?<=[.!?])(?!\s+(?:this|that|it) applies only\b)\s+|[;\n]+"
+    boundary = r"(?<=[.!?])(?!\s+(?:this|that|it) (?:applies only|only applies)\b)\s+|[;\n]+"
     for sentence in re.split(boundary, text, flags=re.I):
         sentence = sentence.strip()
         if not sentence or sentence.endswith("?"):

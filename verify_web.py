@@ -22,6 +22,7 @@ inputs.extend([
     ["Until June 30, shipping is free and returns are free.", "Returns are free.", []],
     ["With a receipt, returns are free and refunds are instant.", "Refunds are instant.", []],
     ["Returns are free. This applies only to members.", "Returns are free.", []],
+    ["Returns are free. This only applies to members.", "Returns are free.", []],
     ["Shipping costs $5.", "Shipping costs $5.00.", []],
     ["Fees are $1,000.50.", "Fees are $1000.5.", []],
     ["1. Loans last **14 days**.\n2. Returns are free.", "- Loans last 14 days.\n* Returns are **free**.", []],

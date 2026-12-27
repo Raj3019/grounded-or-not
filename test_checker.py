@@ -180,6 +180,12 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(check(policy, "Returns are free.")[0].verdict, "unsupported")
         self.assertEqual(check(policy, policy)[0].evidence, policy)
 
+    def test_only_before_applies_restricts_offer(self):
+        policy = "Returns are free. This only applies to members."
+        self.assertEqual(check(policy, "Returns are free.")[0].verdict, "unsupported")
+        result, = check(policy, policy)
+        self.assertEqual(result.evidence, policy)
+
     def test_money_formats(self):
         for a, b in [("$5", "$5.00"), ("$1,000", "$1000"), ("$1,000.50", "$1000.5")]:
             with self.subTest(amount=a):

@@ -7,7 +7,7 @@ const units = new Set("% day days business hours hour weeks week months month ye
 export function clauses(text) {
   const parts = []
   text = text.replace(/^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+/gm, "")
-  const boundary = /(?<=[.!?])(?!\s+(?:this|that|it) applies only\b)\s+|[;\n]+/i
+  const boundary = /(?<=[.!?])(?!\s+(?:this|that|it) (?:applies only|only applies)\b)\s+|[;\n]+/i
   for (const raw of text.split(boundary)) {
     const sentence = raw.trim()
     if (!sentence || sentence.endsWith("?")) continue

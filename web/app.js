@@ -1,4 +1,4 @@
-import {check, clauses} from "./rules.mjs?v=4"
+import {check, clauses} from "./rules.mjs?v=5"
 
 const el = id => document.getElementById(id)
 const policy = el("policy"), answer = el("answer"), run = el("run")
