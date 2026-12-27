@@ -1,0 +1,7 @@
+.agents/
+.codex/
+tasks/
+__pycache__/
+*.py[cod]
+.venv/
+.env*
