@@ -1,8 +1,16 @@
 # Grounded or Not
 
-Check short English answers against a policy. Requires Python 3.10+ and runs offline with the standard library.
+[![Tests and deployment](https://github.com/Raj3019/grounded-or-not/actions/workflows/ci.yml/badge.svg)](https://github.com/Raj3019/grounded-or-not/actions/workflows/ci.yml)
+
+Check an AI answer against a short English policy, one claim at a time. See the evidence for each match or contradiction, spot unsupported additions, and flag missing requirements.
+
+**[Open the playground](https://raj3019.github.io/grounded-or-not/)** · [Evaluation and errors](EVALUATION.md) · [Design decisions and Codex use](DECISIONS.md)
+
+The playground downloads Pyodide from the same GitHub Pages site and runs [checker.py](checker.py) in your browser. Pasted text stays on your device.
 
 ## Try it
+
+From the repository root, run the demo with Python 3.10 or later. The CLI works offline using only the standard library.
 
 ```sh
 python checker.py --demo
@@ -41,7 +49,7 @@ In Python, pass `required=["A receipt is required."]` to `check`. Each entry mus
 ## How it decides
 
 1. Split both texts at sentence boundaries, newlines and semicolons. Skip questions ending in a question mark. Split at “and” or “but” when both sides appear to contain a verb and the right side appears to have a subject. Keep clauses with words like “if” or a leading “for” together to preserve conditions.
-2. Compare ordered tokens after normalizing case, some punctuation, numbers zero through ten, common contractions and a few phrases. For example, “5-7 days” matches “5 to 7 days”. A complete match gives **supported**. Word order matters because “stores pay customers” reverses “customers pay stores”.
+2. Compare ordered tokens after normalizing case, punctuation, numbers zero through ten, common contractions and a few phrases. “5-7 days” matches “5 to 7 days”, and “two weeks” matches “14 days”. Business days stay distinct. A complete match gives **supported**.
 3. If no clause matches, look for an otherwise identical clause with a single changed quantity or an added or removed “not”. Mark that **contradicted** and quote the conflicting clause. A changed number needs a recognized unit or currency marker so two different order IDs don't count as a conflict.
 4. Otherwise return **unsupported**, including for off-topic answers. This means the rules found insufficient evidence. The claim could still be true.
 
@@ -49,12 +57,15 @@ In Python, pass `required=["A receipt is required."]` to `check`. Each entry mus
 
 ```sh
 python -m unittest -v
+python evaluate.py
 ```
 
 Tests cover all five demo answers, quoted evidence, mixed claims, the JSON command and edge cases. One regression test comes from splitting “If you subscribe, shipping is free and returns are free.” The split detached the condition from the second benefit and falsely supported unconditional free returns.
+
+The second command compares predictions with [30 labelled claims](cases.psv). The [original checker](https://github.com/Raj3019/grounded-or-not/tree/a11e64e) got 21 right. Week conversion and a more conservative rule for deadlines brought that to **26 of 30**. These examples guided the fixes, so the score describes this development set only. The [report](EVALUATION.md) shows all four misses.
 
 ## Where it fails
 
 The checker misses paraphrases. I tried “The borrowing period is two weeks.” against “Loans last 14 days.” and got **unsupported**. The rules also miss some compound claims and assume a consistent reference. They don't infer whether two different deadlines are compatible or which facts an answer must mention.
 
-My next change would be to compare quantities together with their units, starting with days and weeks. I would test that two weeks matches 14 days while keeping business days distinct from calendar days.
+My next change would be to test a small set of equivalent phrases on fresh examples. For instance, “Returns are free” should support “There is no charge for returns” while leaving “There is no charge for exchanges” unsupported.

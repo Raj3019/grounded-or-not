@@ -55,7 +55,15 @@ def normalize(text):
     text = re.sub(r"\bmay(?=\s+(borrow|return|use|request|cancel)\b)", "can", text)
     # Retain units, currency, signs and token order.
     words = re.findall(r"\d+(?:[.,]\d+)*|\w+|[^\s.,!?;:]", text)
-    return tuple(NUMBERS.get(word, word) for word in words)
+    words = [NUMBERS.get(word, word) for word in words]
+    for i, unit in enumerate(words):
+        if unit not in {"week", "weeks"} or not i or not re.fullmatch(r"\d{1,6}", words[i-1]):
+            continue
+        # Avoid converting only half of a range or decimal quantity.
+        if i >= 2 and words[i-2] in {"to", "and", "or", "between"}:
+            continue
+        words[i-1:i+1] = [str(7 * int(words[i-1])), "days"]
+    return tuple(words)
 
 
 def is_quantity(words, index):
@@ -80,10 +88,12 @@ def conflict(left, right):
         if len(changes) == 1:
             index = changes[0]
             actual, expected = left[index], right[index]
+            if "within" in left or "to" in left[max(0, index-1):index+2] and "up" not in left:
+                return None
             if is_quantity(left, index) and all(
                 re.fullmatch(r"\d+(?:\.\d+)?", value) for value in (actual, expected)
             ):
-                return f"The policy says {expected}, the answer says {actual}."
+                return f"Quantities differ after normalization ({expected} in policy, {actual} in answer)."
     return None
 
 

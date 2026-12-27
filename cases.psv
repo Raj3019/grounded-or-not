@@ -1,0 +1,31 @@
+topic|expected|reference|claim
+Refunds|supported|Refunds take 5-7 business days.|Refunds take 5 to 7 business days.
+Refunds|contradicted|Refunds take 5 days.|Refunds take 10 days.
+Refunds|unsupported|A receipt is required.|A photo is required.
+Refunds|supported|Returns are free.|There is no charge for returns.
+Refunds|contradicted|Returns are accepted.|Returns aren't accepted.
+Refunds|unsupported|Refunds take 5 business days.|Refunds take 5 days.
+Shipping|supported|Delivery takes 2 weeks.|Delivery takes 14 days.
+Shipping|unsupported|For subscribers, shipping is free and tracking is included.|Tracking is included.
+Shipping|contradicted|Shipping costs $4.99.|Shipping costs $9.99.
+Shipping|unsupported|Order 123 has shipped.|Order 124 has shipped.
+Shipping|contradicted|Delivery takes 7 days.|Delivery takes two weeks.
+Shipping|supported|Shipping is not free.|Shipping isn't free.
+Membership|supported|Loans last 14 days.|Loans last two weeks.
+Membership|contradicted|Members can borrow up to 4 books.|Members may borrow at most five books.
+Membership|unsupported|Loans last 14 days.|The weather is sunny today.
+Membership|unsupported|Students can borrow books.|Students can borrow books online.
+Membership|supported|Members may borrow at most four books.|Members can borrow up to 4 books.
+Membership|contradicted|Guests cannot enter.|Guests can enter.
+Subscriptions|supported|You may cancel online.|You can cancel online.
+Subscriptions|contradicted|Trials last one week.|Trials last 10 days.
+Subscriptions|unsupported|Plans renew monthly.|Plans include free support.
+Subscriptions|contradicted|Subscriptions renew automatically.|Subscriptions do not renew automatically.
+Subscriptions|supported|Trials last 30 days.|Trials last thirty days.
+Subscriptions|unsupported|You can cancel by phone.|You can cancel by email.
+Support|supported|Support is available 24 hours a day.|Support is available around the clock.
+Support|unsupported|Agents reply within 48 hours.|Agents reply within 24 hours.
+Support|contradicted|Calls cost $5.|Calls cost $8.
+Support|supported|Chat is available.|CHAT IS AVAILABLE!
+Support|unsupported|We accept cash and cards.|We accept checks.
+Support|contradicted|Support is available on weekends.|Support is unavailable on weekends.

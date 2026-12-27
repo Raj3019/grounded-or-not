@@ -156,3 +156,13 @@ class CheckerTests(unittest.TestCase):
             "--require", "Members can borrow up to 4 books.", "--json",
         ])
         self.assertEqual([r["verdict"] for r in json.loads(output)], ["supported", "omitted"])
+
+    def test_week_equivalence(self):
+        for claim, expected in [("Trials last two weeks.", "supported"),
+                                ("Trials last one week.", "contradicted"),
+                                ("Trials last 14 business days.", "unsupported")]:
+            self.assertEqual(check("Trials last 14 days.", claim)[0].verdict, expected)
+
+    def test_compatible_deadlines(self):
+        result, = check("We reply within 48 hours.", "We reply within 24 hours.")
+        self.assertEqual(result.verdict, "unsupported")

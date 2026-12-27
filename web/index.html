@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded or Not · Policy checker</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#playground"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M9 12h18M9 18h10M9 24h5m4-2 3 3 7-8" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Grounded or Not</a>
+<nav><a href="#playground">Playground</a><a href="#challenges">Try to break it</a></nav>
+<a class="repo" href="https://github.com/Raj3019/grounded-or-not">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+<section id="playground">
+<div class="top"><div><h1>Check an answer</h1><p>See which claims a policy supports, contradicts or leaves unanswered.</p></div>
+<label class="picker">Example <select id="sample"><option>Returns &amp; refunds</option><option>Library loans</option><option>Delivery fees</option><option>Blank inputs</option><option disabled>Custom</option></select></label></div>
+<form id="editor">
+<div class="inputs">
+<div class="panel"><label for="policy"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z M14 3v5h5M9 12h6m-6 4h6"/></svg>Reference policy</label>
+<textarea id="policy" required maxlength="8000" placeholder="Paste the policy you want to check against.">Returns are accepted within 30 days. Refunds take 5 business days. A receipt is required.</textarea></div>
+<div class="panel"><label for="answer"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>AI answer</label>
+<textarea id="answer" maxlength="8000" placeholder="Paste a response or write your own.">Returns are accepted within 30 days. Refunds take 2 business days. Return shipping is free.</textarea></div>
+</div>
+<div class="controls"><details id="requirements"><summary>Required facts <span id="count"></span></summary>
+<fieldset id="facts"><legend>Choose the facts this answer must include.</legend></fieldset></details>
+<button id="run" disabled>Check answer <span>→</span></button></div>
+</form>
+<div id="results" aria-live="polite"></div>
+</section>
+<section id="challenges" hidden>
+<div class="top"><div><h1>Try to break it</h1><p>Compare the checker with 30 hand-labelled claims. Open any case to edit it.</p></div>
+<label class="picker">Show <select id="filter"><option>All cases</option><option>Misses only</option></select></label></div>
+<div id="score"></div>
+<p>These cases guided development. They don’t measure accuracy on new answers. <a href="https://github.com/Raj3019/grounded-or-not/blob/main/EVALUATION.md">Read the report ↗</a></p>
+<div id="cases"></div>
+</section>
+<footer><span id="status" role="status">Loading Python in your browser…</span><span>Your text stays in this tab.</span></footer>
+</main>
+</body></html>
