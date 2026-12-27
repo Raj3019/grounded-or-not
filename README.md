@@ -6,7 +6,7 @@ Check an AI answer against a short English policy, one claim at a time. See the 
 
 **[Open the playground](https://raj3019.github.io/grounded-or-not/)** · [Evaluation and errors](EVALUATION.md) · [Design decisions and Codex use](DECISIONS.md)
 
-The playground downloads Pyodide from the same GitHub Pages site and runs [checker.py](checker.py) in your browser. Pasted text stays on your device.
+The playground runs a [JavaScript version of the rules](web/rules.mjs) locally without downloading Python. Before deployment, [a parity check](verify_web.py) compares browser results with [checker.py](checker.py) on the evaluation set and additional cases. Pasted text stays on your device.
 
 ## Try it
 

@@ -37,11 +37,10 @@ jobs:
           node-version: "22"
       - name: Assemble the static playground
         run: |
-          npm install --ignore-scripts --no-save pyodide@0.27.7
-          mkdir -p _site/runtime
+          python verify_web.py
+          mkdir -p _site
           cp -R web/. _site/
-          cp checker.py cases.psv _site/
-          cp node_modules/pyodide/{pyodide.js,pyodide.mjs,pyodide.asm.js,pyodide.asm.wasm,pyodide-lock.json,python_stdlib.zip} _site/runtime/
+          cp cases.psv _site/
           test -s _site/index.html
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

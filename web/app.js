@@ -1,3 +1,5 @@
+import {check, clauses} from "./rules.mjs"
+
 const el = id => document.getElementById(id)
 const policy = el("policy"), answer = el("answer"), run = el("run")
 const examples = [
@@ -6,8 +8,7 @@ const examples = [
   ["Shipping costs $4.99. Tracking is included.", "Shipping costs $9.99 and tracking is included."],
   ["", ""]
 ]
-const worker = new Worker("worker.js")
-let ready = false, version = 0, rows = [], policyVersion = 0
+let rows = []
 
 function node(tag, text, style) {
   const item = document.createElement(tag)
@@ -33,18 +34,23 @@ function selected() {
 }
 
 function invalidate() {
-  version++
   el("results").replaceChildren()
-  run.disabled = !ready
   el("count").textContent = selected().length || ""
 }
 
 function refresh(auto = false) {
-  policyVersion++
-  el("facts").replaceChildren(node("legend", "Choose the facts this answer must include."))
+  const facts = el("facts")
+  facts.replaceChildren(node("legend", "Choose the facts this answer must include."))
+  for (const fact of new Set(clauses(policy.value))) {
+    const label = node("label", "")
+    const input = document.createElement("input")
+    input.type = "checkbox"
+    input.value = fact
+    label.append(input, fact)
+    facts.append(label)
+  }
+  if (!facts.querySelector("input")) facts.append("Enter a policy statement first.")
   invalidate()
-  if (!ready) return
-  worker.postMessage({mode:"facts", id:policyVersion, reference:policy.value})
   if (auto) submit()
 }
 
@@ -70,14 +76,12 @@ answer.oninput = () => {
 el("facts").onchange = invalidate
 
 function submit() {
-  if (!ready) return
   const required = selected()
   if (!policy.value.trim() || (!answer.value.trim() && !required.length)) {
     el("results").textContent = "Enter a policy and an answer, or select required facts to check an empty answer."
     return
   }
-  run.disabled = true
-  worker.postMessage({mode:"check", id:version, reference:policy.value, answer:answer.value, required})
+  render(check(policy.value, answer.value, required))
 }
 el("editor").onsubmit = e => { e.preventDefault(); submit() }
 
@@ -124,35 +128,31 @@ function challenges() {
 }
 el("filter").onchange = challenges
 
-function failure() {
-  ready = false
-  run.disabled = true
-  el("status").textContent = "Python failed to load. Refresh the page or try the CLI on GitHub."
+// Checking pasted text never waits on the optional challenge dataset.
+run.disabled = false
+refresh(true)
+el("status").textContent = "Ready · Runs locally"
+
+async function loadChallenges() {
+  const response = await fetch("cases.psv", {signal: AbortSignal.timeout(12000)})
+  if (!response.ok) throw Error("Challenge data unavailable")
+  const text = await response.text()
+  rows = text.trim().split(/\r?\n/).slice(1).map(line => {
+    const [topic, expected, reference, claim] = line.split("|")
+    const results = check(reference, claim)
+    const actual = results.length === 1 ? results[0].verdict : "split error"
+    return {topic, expected, reference, claim, actual}
+  })
+  challenges()
+  el("filter").disabled = false
 }
-worker.onerror = failure
-worker.onmessage = ({data:{mode, output, id}}) => {
-  if (mode === "failed") return failure()
-  if (mode === "ready") {
-    ready = true
-    rows = output
-    el("status").textContent = "Python ready · Runs locally"
-    challenges()
-    refresh(Boolean(policy.value && answer.value))
-  } else if (mode === "facts") {
-    if (id !== policyVersion) return
-    el("facts").replaceChildren(node("legend", "Choose the facts this answer must include."))
-    for (const fact of new Set(output)) {
-      const label = node("label", "")
-      const input = document.createElement("input")
-      input.type = "checkbox"
-      input.value = fact
-      label.append(input, fact)
-      el("facts").append(label)
-    }
-    if (!output.length) el("facts").append("Enter a policy statement first.")
-  } else if (id === version) {
-    run.disabled = false
-    if (mode === "check") render(output)
-    else el("results").textContent = "Unable to check this input. Try a shorter statement."
-  }
+
+function fetchCases() {
+  el("score").textContent = "Loading challenges…"
+  loadChallenges().catch(() => {
+    const retry = node("button", "Retry")
+    retry.onclick = fetchCases
+    el("score").replaceChildren("Could not load challenges. ", retry)
+  })
 }
+fetchCases()

@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grounded or Not · Policy checker</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
+<script>
+setTimeout(() => {
+  if (document.getElementById("run").disabled) {
+    document.getElementById("status").innerHTML = 'Checker unavailable. <a href="?retry=2">Reload the playground</a> or use the CLI on GitHub.'
+  }
+}, 10000)
+</script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -32,11 +39,11 @@
 </section>
 <section id="challenges" hidden>
 <div class="top"><div><h1>Try to break it</h1><p>Compare the checker with 30 hand-labelled claims. Open any case to edit it.</p></div>
-<label class="picker">Show <select id="filter"><option>All cases</option><option>Misses only</option></select></label></div>
+<label class="picker">Show <select id="filter" disabled><option>All cases</option><option>Misses only</option></select></label></div>
 <div id="score"></div>
 <p>These cases guided development. They don’t measure accuracy on new answers. <a href="https://github.com/Raj3019/grounded-or-not/blob/main/EVALUATION.md">Read the report ↗</a></p>
 <div id="cases"></div>
 </section>
-<footer><span id="status" role="status">Loading Python in your browser…</span><span>Your text stays in this tab.</span></footer>
+<footer><span id="status" role="status">Starting checker…</span><span>Your text stays in this tab.</span></footer>
 </main>
 </body></html>
